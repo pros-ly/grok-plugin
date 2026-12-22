@@ -1,65 +1,76 @@
-# Publishing to the xAI Grok Plugin Marketplace (`grok.com/marketplace/plugins`)
+# Pros.ly Plugin for Grok
 
-This directory contains the ready-to-publish **Pros.ly** plugin bundle for **xAI Grok** (`https://grok.com/marketplace/plugins`, **Grok Build**, and **Grok Bot**), along with the exact submission workflow for both Pros.ly and upcoming generative-media applications (`Hookflow`, `Pros.ly`, `Encapsa`, `OptixFlow`).
+Connect **Grok** and **Grok Build** to **[Pros.ly](https://www.pros.ly)** (`https://www.pros.ly/api/mcp`) — a publishing studio and learning platform for GitHub Flavored Markdown guides, multi-section video and prose courses, and organization communities.
 
----
-
-## 1. Grok Plugin Package Structure
-
-Grok follows the open **Agent Plugins v1** layout paired with `.grok-plugin/plugin.json`:
-
-- **`.grok-plugin/plugin.json`** — Closed-schema portable manifest (`name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`). *Note: Do not place top-level `mcpServers` or `skills` keys inside `plugin.json`; Grok auto-discovers `.mcp.json` and `skills/` from the plugin root.*
-- **`.mcp.json`** — Declares the remote `streamable-http` MCP server (`https://www.pros.ly/api/mcp`) with zero hardcoded secrets.
-- **`skills/prosly/SKILL.md`** — Domain workflow instructions and revision-gated publishing guardrails.
-- **`LICENSE`** — MIT License (`WellSpun LLC`).
-
-Downloadable archive: `/account/mcp/downloads/prosly-grok.zip` (built deterministically by `python3 scripts/package-mcp-clients.py`).
+Search and read published guides, author and revise private Markdown drafts in Pros.ly Studio, structure nested `Courses -> Sections -> Guides` curricula, manage Organization Community Hubs, upload banners and long-form videos, query Studio readership and creator payout analytics, and publish reviewed revisions.
 
 ---
 
-## 2. How OAuth Works in Grok
+## Installation
 
-1. When a user installs the plugin via `/marketplace` or `/plugins` in Grok Build (or connects the remote server in Grok Web/Bot), Grok probes `POST https://www.pros.ly/api/mcp`.
-2. Pros.ly returns `401 Unauthorized` with `WWW-Authenticate: Bearer resource_metadata="https://www.pros.ly/.well-known/oauth-protected-resource/api/mcp"`.
-3. Grok reads Protected Resource Metadata + Authorization Server Metadata (`/.well-known/oauth-authorization-server`) and opens the browser OAuth 2.1 + PKCE consent flow.
-   - If Grok Build uses a local loopback callback not yet in `dg_connections.clients` (and does not present an HTTPS CIMD URL), register a static public row in `dg_connections.clients` (`prosly-grok`) matching Grok's exact callback URI.
-4. Tokens are negotiated at runtime and stored locally in the user's `~/.grok/` profile—never in `.mcp.json`.
+In **Grok Build**, open `/plugin`, search for **prosly**, and install.
+
+On first connection, Grok opens the Pros.ly OAuth 2.1 consent screen in your browser (`https://www.pros.ly/account/connect`). Sign in with your Pros.ly account, click **Enable all** (or select individual scopes), and click **Allow access**. No API keys or secrets are stored in `.mcp.json` or pasted into chat.
 
 ---
 
-## 3. Step-by-Step Submission Process (`grok.com/marketplace/plugins`)
+## Included Components
 
-1. **Publish a Public Plugin Repository on GitHub:**
-   - Mirror the contents of `integrations/grok/` into the root of a public GitHub repository (e.g., `https://github.com/pros-ly/grok-plugin`) and record the **full 40-character commit SHA** (`git rev-parse HEAD`).
-2. **Test Locally in Grok Before Submitting:**
-   - Load the local directory or custom MCP server URL (`https://www.pros.ly/api/mcp`), complete OAuth sign-in (`Enable all`), and verify `search_guides`, `create_draft`, and `author_analytics`.
-3. **Submit via Portal & Marketplace Catalog PR (`xai-org/plugin-marketplace`):**
-   - Fork `https://github.com/xai-org/plugin-marketplace` (or use the submission link on `https://grok.com/marketplace/plugins`) and add your SHA-pinned entry to `.grok-plugin/marketplace.json`:
-
-   ```json
-   {
-     "name": "prosly",
-     "description": "Official Pros.ly plugin (Hosted MCP Server + Skills). Search published guides in clean GitHub Flavored Markdown, build multi-section courses and organization communities, author private drafts in Pros.ly Studio, import or upload media, query Studio and creator payout analytics, and publish reviewed revisions.",
-     "category": "development",
-     "source": {
-       "source": "url",
-       "url": "https://github.com/pros-ly/grok-plugin.git",
-       "sha": "<FULL_40_CHARACTER_COMMIT_SHA>"
-     },
-     "homepage": "https://www.pros.ly/docs/connect",
-     "keywords": ["prosly", "prosly studio", "prosly mcp", "pros.ly", "courses", "communities"],
-     "domains": ["pros.ly", "www.pros.ly"]
-   }
-   ```
-
-4. **Include Reviewer Verification Details in the PR / Submission Description:**
-   - Square `512 × 512` PNG logo (`https://www.pros.ly/web-app-manifest-512x512.png`).
-   - Pre-seeded non-MFA test account (`marketplace-reviewer@wellspun.com`) + 3 starter prompts covering read, private Studio draft, and Studio analytics.
-   - Note that no `hooks/hooks.json` shell hooks or arbitrary local code execution are bundled—100% of tools execute over authenticated HTTPS MCP.
+- **Hosted MCP Server (`prosly`)** — `https://www.pros.ly/api/mcp` (`http` / Streamable HTTP, OAuth 2.1 + PKCE + CIMD).
+- **Skill (`prosly`)** — End-to-end authoring workflow for guides, multi-section courses, communities, media uploads, and revision-gated publishing guardrails.
+- **Slash Commands (`commands/`)**:
+  - `search-guides` — Search published Pros.ly guides and summarize canonical GitHub Flavored Markdown examples.
+  - `draft-guide` — Create a private Markdown guide draft in Pros.ly Studio and return its Studio review link.
+  - `build-course` — Build a private multi-section course curriculum with nested lesson guides in Pros.ly Studio.
+  - `studio-analytics` — Report 7-day/14-day views, reading-depth completion, top guides, reader comments, and payout metrics.
 
 ---
 
-## 4. Publishing Media-Generating Plugins on Grok (`Hookflow`, `Pros.ly`, `OptixFlow`, `Encapsa`)
+## MCP Tools & OAuth Scopes (40 Creator Tools)
 
-- **AI Media Generation Is Permitted:** Unlike Anthropic’s public `claude.ai/directory`, xAI Grok permits MCP plugins that generate AI images, video, and audio (making Grok an especially high-converting channel for **Hookflow** given xAI’s X/Twitter creator audience, as well as **Pros.ly** and **OptixFlow**).
-- **Use Surface 1 (`/api/mcp` Full Generative Endpoint):** Point `.mcp.json` directly at your full generative `/api/mcp` endpoint and use async job tools (`start_media_render` + `get_media_render`) for any video or multi-banner renders exceeding 15 seconds. See [`../MEDIA-GENERATION-PLAYBOOK.md`](../MEDIA-GENERATION-PLAYBOOK.md).
+Every tool carries MCP safety annotations (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) so Grok distinguishes read-only lookups from private Studio writes and live publication:
+
+| Scope | Tools | Capabilities |
+| --- | --- | --- |
+| `guides:read` | `search_guides`, `read_guide`, `public_stats` | Search published guides by topic/keyword, read exact stored GitHub Flavored Markdown with canonical URLs, and inspect platform counts. |
+| `drafts:read` | `list_drafts`, `read_draft` | List and read your private unpublished Studio drafts and `editUrl` review links. |
+| `drafts:write` | `create_draft`, `update_draft` | Create and update private Studio drafts with UUID `idempotencyKey` and `expectedRevision` optimistic concurrency protection. |
+| `revisions:read` | `list_guide_revisions`, `read_guide_revision` | Inspect pending private working copies of already-published guides. |
+| `revisions:write` | `save_guide_revision` | Save edits to a published guide's private working copy without modifying the live page. |
+| `guides:publish` | `publish_draft`, `publish_guide_revision` | Release an explicitly approved draft or working-copy revision to a live canonical URL. |
+| `orgs:read`, `orgs:write` | `get_plan_and_pricing_status`, `list_my_organizations`, `create_organization`, `update_organization`, `assign_organization_member` | Check plan eligibility, create and configure Organizations with branding, and manage team seats. |
+| `courses:read`, `courses:write` | `list_courses`, `get_course_curriculum`, `upsert_course`, `upsert_course_section`, `delete_course_section`, `reorder_course_sections`, `attach_guide_to_section`, `remove_guide_from_section`, `create_guide_in_section` | Build and manage nested `Courses -> Sections -> Guides` curricula with optional high-res banners and video trailers. |
+| `communities:read`, `communities:write` | `get_community_portal`, `update_community_settings`, `create_community_post`, `create_community_event` | Inspect Community Hubs, configure spaces, and publish community posts and live events. |
+| `media:upload` | `begin_media_upload`, `finish_media_upload`, `import_media_from_url`, `prepare_large_media_upload`, `finalize_large_media_upload`, `generate_ai_banner` | Upload static images (≤ 3 MiB), short animations (≤ 10 MiB), high-res banners (≤ 8 MiB), long-form HD/4K videos, and Lab `.zip` archives, or generate 16:9 covers via AI. |
+| `analytics:author` | `author_analytics`, `author_guide_metrics`, `author_activity`, `revenue_analytics` | Query 7-day/14-day view velocity, reading-depth completion, reaction breakdowns, per-guide rankings, reader discussions, and creator payouts. |
+
+---
+
+## Example Prompts
+
+- *"Search Pros.ly for published TypeScript guides and summarize their practical patterns with canonical URLs."*
+- *"Create a private Pros.ly Studio draft on Postgres indexing strategies with a hands-on verification lab and share the Studio review link."*
+- *"Build a private 3-section course in Pros.ly Studio on modern CSS architecture and return the Studio course link for review."*
+- *"Check my Pros.ly Studio analytics, rank my published guides by interactions, and summarize recent reader comments."*
+
+---
+
+## Authentication, Network Endpoints & Security
+
+This plugin ships **no shell hooks (`hooks.json`), no local binaries, and no `postinstall` scripts**, and it requests **no local filesystem secret access**. All operations execute over authenticated HTTPS against Pros.ly's first-party endpoints:
+
+- `https://www.pros.ly/api/mcp` — Hosted Streamable HTTP MCP endpoint (`Authorization: Bearer <access_token>`).
+- `https://www.pros.ly/.well-known/oauth-protected-resource/api/mcp` & `https://www.pros.ly/.well-known/oauth-authorization-server` — RFC 9728 / RFC 8414 OAuth 2.1 discovery metadata (`client_id_metadata_document_supported: true`, `code_challenge_methods_supported: ["S256"]`).
+- `https://www.pros.ly/account/connect` & `https://www.pros.ly/api/oauth/token` — Browser consent screen and PKCE authorization-code token exchange.
+- First-party presigned object-storage upload URLs (returned only when `begin_media_upload` or `prepare_large_media_upload` is explicitly invoked by an authenticated author with `media:upload` scope).
+
+Connected sessions can be inspected or revoked anytime at [Account → Connected clients](https://www.pros.ly/account#connections-heading).
+
+---
+
+## Documentation, Support & License
+
+- **Documentation:** [Connect to Pros.ly](https://www.pros.ly/docs/connect) · [MCP Tool Reference](https://www.pros.ly/docs/tools)
+- **Support:** [pros.ly/support](https://www.pros.ly/support) (`support@pros.ly`)
+- **Policies:** [Privacy Policy](https://www.pros.ly/privacy) · [Terms of Service](https://www.pros.ly/terms)
+- **License:** Plugin files are distributed under the [MIT License](LICENSE) (`Copyright (c) 2026 WellSpun LLC`).
