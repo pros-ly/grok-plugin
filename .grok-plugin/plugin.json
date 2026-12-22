@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prosly",
+  "version": "1.3.0",
+  "description": "Search and publish guides, build multi-section courses, manage organization communities, import or upload media, and query Studio analytics on Pros.ly.",
+  "author": {
+    "name": "WellSpun LLC",
+    "email": "support@pros.ly",
+    "url": "https://www.pros.ly"
+  },
+  "homepage": "https://www.pros.ly/docs/connect",
+  "repository": "https://github.com/pros-ly/grok-plugin",
+  "license": "MIT",
+  "keywords": [
+    "prosly",
+    "guides",
+    "courses",
+    "communities",
+    "markdown",
+    "mcp",
+    "analytics"
+  ]
+}
